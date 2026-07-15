@@ -1,0 +1,13 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Id": "com.github.kdear",
+        "Name": "kdear",
+        "Description": "CMF Buds 2 Pro controls",
+        "Icon": "audio-headphones",
+        "License": "GPL-3.0",
+        "Version": "0.1.0",
+        "Category": "Multimedia"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}
