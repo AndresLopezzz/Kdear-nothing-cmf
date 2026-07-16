@@ -64,6 +64,22 @@ kpackagetool6 --type Plasma/Applet --remove com.github.kdear
 rm -rf ~/.local/lib/qt6/qml/com/kdear
 ```
 
+## Troubleshooting
+
+- **Widget is blank / "module com.kdear is not installed"** — the QML plugin
+  isn't on Qt's import path. Confirm `~/.local/lib/qt6/qml/com/kdear/` exists
+  after `./install.sh`. On KDE Plasma this path is scanned by default; if your
+  distro uses a different user QML dir, either export
+  `QML_IMPORT_PATH=$HOME/.local/lib/qt6/qml` for the Plasma session, or install
+  system-wide: `cmake -B build -S . && sudo cmake --install build` (installs to
+  `/usr/lib/qt6/qml`).
+- **Changes don't show after reinstalling** — the plugin is loaded into
+  plasmashell; fully restart it: `kquitapp6 plasmashell && kstart plasmashell`.
+- **Scan finds nothing** — pair the earbuds in your system Bluetooth settings
+  first, and make sure `bluetoothctl devices` lists them.
+- **A control is missing for your model** — features are gated per model in
+  `src/bluetooth/models.h`; unknown devices get the full CMF Buds Pro 2 set.
+
 ## How it works
 
 kdear is a Plasma applet (`plasmoid/`) written in QML. Its Bluetooth logic is a
