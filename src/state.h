@@ -29,6 +29,7 @@ class State : public QObject {
 public:
     static State* instance();
 
+    // Properties
     float leftBattery() const;
     float rightBattery() const;
     float caseBattery() const;
@@ -46,14 +47,14 @@ public:
     bool hasEQ() const;
     bool hasBass() const;
 
-public slots:
-    void startScan();
-    void stopScan();
-    void connectDevice(const QString& address);
-    void disconnectDevice();
-    void setANC(int mode);
-    void setEQ(int preset);
-    void setBass(bool enabled, int level);
+    // QML-invokable methods
+    Q_INVOKABLE void startScan();
+    Q_INVOKABLE void stopScan();
+    Q_INVOKABLE void connectDevice(const QString& address);
+    Q_INVOKABLE void disconnectDevice();
+    Q_INVOKABLE void setANC(int mode);
+    Q_INVOKABLE void setEQ(int preset);
+    Q_INVOKABLE void setBass(bool enabled, int level);
 
     // Full state as a single JSON string. The plasmoid polls this over D-Bus
     // (one call instead of ten property reads) and JSON.parse()s it.

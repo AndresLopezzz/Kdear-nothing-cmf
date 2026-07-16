@@ -1,5 +1,6 @@
 #include <QQmlExtensionPlugin>
 #include <QQmlEngine>
+#include <QJSEngine>
 
 #include "state.h"
 
@@ -14,8 +15,18 @@ class KdearPlugin : public QQmlExtensionPlugin {
 
 public:
     void registerTypes(const char* uri) override {
-        // uri == "com.kdear"
-        qmlRegisterSingletonInstance(uri, 1, 0, "KdearState", kdear::State::instance());
+        // uri == "com.kdear". Use the callback form (not registerSingletonInstance):
+        // the engine invokes it on its OWN thread the first time KdearState is
+        // used, so the State QObject gets the correct thread affinity. Creating
+        // the singleton at registerTypes() time can land it on the plugin
+        // loader thread, which QML rejects ("must live in the same thread as
+        // the engine") — leaving KdearState null with no methods/properties.
+        qmlRegisterSingletonType<kdear::State>(uri, 1, 0, "KdearState",
+            [](QQmlEngine* engine, QJSEngine*) -> QObject* {
+                kdear::State* s = kdear::State::instance();
+                engine->setObjectOwnership(s, QQmlEngine::CppOwnership);
+                return s;
+            });
     }
 };
 

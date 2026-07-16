@@ -35,9 +35,13 @@ inline const std::vector<ModelProfile>& modelRegistry() {
         ANCLevel::NC_Low, ANCLevel::NC_Mid, ANCLevel::NC_Strong, ANCLevel::NC_Adaptive
     };
     static const std::vector<ModelProfile> reg = {
-        // CMF Buds Pro 2 (espeon / B172) — the reference target. Also covers
-        // CMF Buds 2 Pro / 2a (protocol-compatible).
-        { "espeon", "CMF Buds 2 Pro", "espeon_black", "cmf buds",
+        // CMF Buds Pro 2 (espeon / B172) — the reference target: full features.
+        // nameMatch is specific ("cmf buds pro 2") so it wins over the generic
+        // "cmf buds pro" (corsola) for this product's BT name.
+        { "espeon", "CMF Buds Pro 2", "espeon_black", "cmf buds pro 2",
+          true, true, true, true, fullAnc },
+        // CMF Buds 2a — protocol-compatible with espeon, full features.
+        { "espeon2a", "CMF Buds 2a", "espeon_black", "cmf buds 2a",
           true, true, true, true, fullAnc },
         // CMF Buds (donphan / B168): NC/Transparency/Off, no strength ladder.
         { "donphan", "CMF Buds", "espeon_black", "cmf buds",

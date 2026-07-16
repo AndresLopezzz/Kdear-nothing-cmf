@@ -3,6 +3,7 @@
 #include <QBluetoothUuid>
 #include <QProcess>
 #include <QRegularExpression>
+#include <QTimer>
 #include <QDebug>
 
 namespace kdear {
@@ -103,19 +104,22 @@ void Device::disconnect() {
     emit stateChanged(m_state);
 }
 
+// After a SET, the earbuds apply the change but don't push us the new value.
+// Re-read it shortly after so State reflects reality (otherwise the UI reverts
+// to the stale connect-time value once the optimistic hint expires).
 void Device::setANC(int level) {
-    auto cmd = Protocol::setANC(static_cast<ANCLevel>(level));
-    sendCommand(cmd);
+    sendCommand(Protocol::setANC(static_cast<ANCLevel>(level)));
+    QTimer::singleShot(300, this, [this] { sendCommand(Protocol::getANC()); });
 }
 
 void Device::setEQ(int preset) {
-    auto cmd = Protocol::setEQ(static_cast<EQPreset>(preset));
-    sendCommand(cmd);
+    sendCommand(Protocol::setEQ(static_cast<EQPreset>(preset)));
+    QTimer::singleShot(300, this, [this] { sendCommand(Protocol::getListeningMode()); });
 }
 
 void Device::setEnhancedBass(bool enabled, uint8_t level) {
-    auto cmd = Protocol::setEnhancedBass(enabled, level);
-    sendCommand(cmd);
+    sendCommand(Protocol::setEnhancedBass(enabled, level));
+    QTimer::singleShot(300, this, [this] { sendCommand(Protocol::getEnhancedBass()); });
 }
 
 void Device::onSocketConnected() {

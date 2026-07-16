@@ -74,7 +74,22 @@ Item {
     function bass(en, lvl) { pendingBass = en ? lvl : -1; pendingReset.restart(); if (s) s.setBass(en, lvl) }
 
     function bat(v) { return v >= 0 ? Math.round(v) + "%" : "--" }
-    function eqName(p) { return ["Original","Bass Boost","Treble","Balanced","Vocal","Classical"][p] || "--" }
+    // EQ presets. `wire` is the device's actual preset byte (its order differs
+    // from a nice display order); the list order is how we lay out the buttons.
+    readonly property var eqPresets: [
+        { name: "Dirac Opteo",   wire: 0 },
+        { name: "Pop",           wire: 3 },
+        { name: "Rock",          wire: 1 },
+        { name: "Clásica",       wire: 5 },
+        { name: "Electrónica",   wire: 2 },
+        { name: "Mejorar Voces", wire: 4 },
+        { name: "Personalizado", wire: 6 }
+    ]
+    function eqName(wire) {
+        for (var i = 0; i < eqPresets.length; i++)
+            if (eqPresets[i].wire === wire) return eqPresets[i].name
+        return "--"
+    }
     function connName(c) { return c===1?"Scanning...":c===2?"Connecting...":c===3?"Connected":"Disconnected" }
 
     // ════════════════════════════════════════════════════════════════════
@@ -258,7 +273,7 @@ Item {
             QQC2.Button {
                 text: root.connState === 1 ? "Scanning..." : "Scan paired devices"
                 Layout.fillWidth: true
-                onClicked: if (root.s) root.s.startScan()
+                onClicked: { console.log("Scan button clicked, root.s:", root.s); if (root.s) root.s.startScan() }
             }
             ColumnLayout {
                 Layout.fillWidth: true
@@ -357,13 +372,12 @@ Item {
                 rowSpacing: 6
                 columnSpacing: 6
                 Repeater {
-                    model: ["Original","Bass Boost","Treble","Balanced","Vocal","Classical"]
+                    model: root.eqPresets
                     delegate: Pill {
-                        required property int index
-                        required property string modelData
-                        text: modelData
-                        active: root.effEq === index
-                        onClicked: root.eq(index)
+                        required property var modelData
+                        text: modelData.name
+                        active: root.effEq === modelData.wire
+                        onClicked: root.eq(modelData.wire)
                     }
                 }
             }
